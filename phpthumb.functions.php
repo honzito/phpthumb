@@ -749,7 +749,7 @@ class phpthumb_functions {
 	}
 
 	public static function ParseURLbetter($url) {
-		$parsedURL = @parse_url($url);
+		$parsedURL = @parse_url($url) ?: array(); // false for a malformed URL
 		foreach (array('scheme', 'host', 'port', 'user', 'pass', 'path', 'query', 'fragment') as $key) { // ensure all possible array keys are always returned
 			if (!array_key_exists($key, $parsedURL)) {
 				$parsedURL[$key] = null;
@@ -759,7 +759,19 @@ class phpthumb_functions {
 		return $parsedURL;
 	}
 
+	/**
+	 * Reads a remote source instead of SafeURLread(), when the application has its own HTTP client:
+	 * function ($url, &$error, $timeout, $followredirects) returning the content, or false with $error set.
+	 *
+	 * @var callable|null
+	 */
+	public static $url_reader = null;
+
 	public static function SafeURLread($url, &$error, $timeout=10, $followredirects=true) {
+		if (self::$url_reader !== null) {
+			$error = '';
+			return call_user_func_array(self::$url_reader, array($url, &$error, $timeout, $followredirects));
+		}
 		$error   = '';
 		$errstr  = '';
 		$rawData = '';

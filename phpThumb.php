@@ -610,6 +610,9 @@ if ($phpThumb->rawImageData) {
 } elseif (!empty($_GET['new'])) {
 
 	// generate a blank image resource of the specified size/background color/opacity
+	// the source plays no part in it
+	$phpThumb->src            = null;
+	$phpThumb->sourceFilename = null;
 	if (($phpThumb->w <= 0) || ($phpThumb->h <= 0)) {
 		$phpThumb->ErrorImage('"w" and "h" parameters required for "new"');
 	}
